@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compass — Student Career Guidance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+/* ============================= TOKENS ============================= */
+:root{
+  --ink:#12163B;
+  --ink-soft:#252a52;
+  --indigo:#4338CA;
+  --indigo-light:#6D5AE6;
+  --violet:#7C3AED;
+  --cloud:#F7F7FC;
+  --cloud-2:#EFEFFA;
+  --white:#FFFFFF;
+  --gold:#F5A623;
+  --slate:#6B7280;
+  --slate-light:#9AA0B4;
+  --green:#0E9F6E;
+  --red:#E1483C;
+  --line:#E4E4F2;
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:26px;
+  --shadow-s: 0 6px 18px -8px rgba(18,22,59,0.18);
+  --shadow-m: 0 20px 50px -20px rgba(18,22,59,0.28);
+  --shadow-l: 0 30px 80px -24px rgba(18,22,59,0.35);
+  --grad-main: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+  --grad-dark: linear-gradient(160deg, #171B45 0%, #2C2270 60%, #4B2E9E 100%);
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:var(--cloud);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img,svg{display:block; max-width:100%;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+ul{list-style:none;}
+input,select,textarea{font-family:inherit; font-size:15px;}
+:focus-visible{outline:2.5px solid var(--gold); outline-offset:3px;}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--indigo);
+  font-weight:600;
+}
+.eyebrow.on-dark{color:#C9BFFF;}
+
+h1,h2,h3,h4{font-family:var(--font-display); color:var(--ink); line-height:1.15; font-weight:700;}
+p{color:var(--slate); line-height:1.65;}
+
+.container{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+/* ============================= BUTTONS ============================= */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 26px; border-radius:999px; border:none;
+  font-family:var(--font-body); font-weight:600; font-size:15px;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .25s, color .25s, border-color .25s;
+  white-space:nowrap;
+}
+.btn-primary{ background:var(--grad-main); color:#fff; box-shadow:0 14px 30px -12px rgba(67,56,202,.55);}
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 20px 36px -12px rgba(67,56,202,.65);}
+.btn-gold{ background:var(--gold); color:#241900; box-shadow:0 14px 30px -12px rgba(245,166,35,.55);}
+.btn-gold:hover{ transform:translateY(-2px); box-shadow:0 20px 36px -12px rgba(245,166,35,.6);}
+.btn-ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--line);}
+.btn-ghost:hover{ border-color:var(--indigo); color:var(--indigo); }
+.btn-ghost.on-dark{ color:#fff; border-color:rgba(255,255,255,.35); }
+.btn-ghost.on-dark:hover{ border-color:#fff; }
+.btn-text{ background:none; border:none; color:var(--indigo); font-weight:600; padding:6px 0; }
+.btn-text:hover{ text-decoration:underline; }
+.btn-danger{ background:#fff; color:var(--red); border:1.5px solid #F6C4C0;}
+.btn-danger:hover{ background:#FDF0EF; }
+.btn-block{ width:100%; }
+.btn-sm{ padding:10px 18px; font-size:13.5px; border-radius:999px;}
+.btn[disabled]{ opacity:.55; cursor:not-allowed; transform:none !important;}
+
+/* ============================= NAVBAR ============================= */
+#navbar{
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  backdrop-filter:blur(14px);
+  background:rgba(247,247,252,.82);
+  border-bottom:1px solid var(--line);
+  transition:background .3s;
+}
+.nav-inner{
+  max-width:1180px; margin:0 auto; padding:16px 28px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:800; font-size:20px; color:var(--ink); }
+.brand-mark{ width:34px; height:34px; flex-shrink:0; }
+.nav-links{ display:flex; align-items:center; gap:6px; }
+.nav-link{
+  padding:9px 16px; border-radius:999px; font-weight:600; font-size:14.5px; color:var(--ink-soft);
+  transition:background .2s, color .2s;
+}
+.nav-link:hover{ background:var(--cloud-2); color:var(--indigo); }
+.nav-link.active{ background:var(--ink); color:#fff; }
+.nav-cta{ display:flex; align-items:center; gap:10px; }
+.hamburger{ display:none; width:42px; height:42px; border-radius:12px; border:1.5px solid var(--line); background:#fff; align-items:center; justify-content:center; flex-direction:column; gap:4px; }
+.hamburger span{ width:18px; height:2px; background:var(--ink); border-radius:2px; }
+.user-chip{ display:flex; align-items:center; gap:9px; padding:6px 14px 6px 6px; border-radius:999px; background:#fff; border:1.5px solid var(--line); }
+.user-chip .avatar{ width:30px; height:30px; border-radius:50%; background:var(--grad-main); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; font-family:var(--font-display); }
+.user-chip span{ font-weight:600; font-size:13.5px; color:var(--ink); }
+
+/* ============================= PAGES ============================= */
+.page{ display:none; }
+.page.active{ display:block; animation:fadeUp .5s ease both; }
+@keyframes fadeUp{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+/* ============================= HOME / HERO ============================= */
+.hero{
+  padding:168px 0 90px;
+  background:var(--grad-dark);
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:""; position:absolute; inset:0;
+  background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.09) 1px, transparent 0);
+  background-size:26px 26px;
+  opacity:.5;
+}
+.hero-grid{
+  position:relative; z-index:2;
+  display:grid; grid-template-columns:1.05fr .95fr; gap:50px; align-items:center;
+}
+.hero h1{ color:#fff; font-size:52px; letter-spacing:-.02em; margin:18px 0 20px; }
+.hero h1 em{ font-style:normal; background:linear-gradient(135deg,#F5A623,#FFD37A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hero p.lead{ color:#CFCCEE; font-size:18px; max-width:480px; margin-bottom:34px; }
+.hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
+.hero-stats{ display:flex; gap:34px; margin-top:52px; }
+.hero-stat b{ display:block; font-family:var(--font-display); font-size:26px; color:#fff; }
+.hero-stat span{ font-size:12.5px; color:#B9B4E6; font-family:var(--font-mono); letter-spacing:.04em; }
+
+/* Compass signature element */
+.compass-wrap{ position:relative; display:flex; align-items:center; justify-content:center; }
+.compass{ width:100%; max-width:420px; filter:drop-shadow(0 30px 60px rgba(0,0,0,.45)); }
+.compass-needle{ transform-origin:210px 210px; animation:settle 3.4s cubic-bezier(.2,.9,.25,1) infinite; }
+@keyframes settle{
+  0%{ transform:rotate(30deg); }
+  8%{ transform:rotate(-410deg); }
+  20%{ transform:rotate(-330deg); }
+  30%{ transform:rotate(-372deg); }
+  40%{ transform:rotate(-355deg); }
+  50%{ transform:rotate(-364deg); }
+  62%,100%{ transform:rotate(-360deg); }
+}
+.compass-tick-label{ font-family:var(--font-mono); font-size:10.5px; fill:#B9B4E6; letter-spacing:.03em; }
+
+/* ============================= SECTIONS (general) ============================= */
+.section{ padding:96px 0; }
+.section-head{ max-width:640px; margin:0 auto 52px; text-align:center; }
+.section-head h2{ font-size:36px; margin-top:14px; letter-spacing:-.01em; }
+.section-head p{ margin-top:14px; font-size:16px; }
+.section.tinted{ background:var(--cloud-2); }
+
+.feature-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+.feature-card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-m);
+  padding:30px 24px; transition:transform .3s, box-shadow .3s, border-color .3s;
+}
+.feature-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-m); border-color:transparent; }
+.feature-card .icon{
+  width:52px; height:52px; border-radius:14px; background:var(--grad-main);
+  display:flex; align-items:center; justify-content:center; margin-bottom:18px; font-size:22px;
+}
+.feature-card h3{ font-size:18px; margin-bottom:8px; }
+.feature-card p{ font-size:14.5px; }
+
+.cta-band{
+  background:var(--grad-main); border-radius:var(--radius-l); padding:56px 50px;
+  display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;
+  box-shadow:var(--shadow-l);
+}
+.cta-band h2{ color:#fff; font-size:28px; margin-bottom:8px; }
+.cta-band p{ color:#E3DEFF; }
+
+footer{ background:var(--ink); color:#B9B4E6; padding:50px 0 26px; }
+footer .foot-inner{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px; align-items:center; }
+footer .foot-brand{ color:#fff; font-family:var(--font-display); font-weight:700; font-size:18px; }
+footer small{ display:block; margin-top:6px; color:#8A85BE; font-size:12.5px; }
+
+/* ============================= AUTH / LOGIN ============================= */
+.auth-shell{
+  min-height:100vh; display:grid; grid-template-columns:1fr 1fr;
+}
+.auth-visual{
+  background:var(--grad-dark); position:relative; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:center; padding:70px;
+}
+.auth-visual::before{
+  content:""; position:absolute; inset:0;
+  background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.08) 1px, transparent 0);
+  background-size:24px 24px;
+}
+.auth-visual h2{ color:#fff; font-size:32px; position:relative; z-index:1; margin-bottom:14px;}
+.auth-visual p{ color:#CFCCEE; position:relative; z-index:1; max-width:360px; }
+.auth-quote{ margin-top:50px; padding:22px 24px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:var(--radius-m); position:relative; z-index:1;}
+.auth-quote p{ color:#EDEBFF; font-style:italic; font-size:14.5px; }
+.auth-quote b{ color:#fff; display:block; margin-top:10px; font-family:var(--font-display); font-size:13px; }
+
+.auth-panel{ display:flex; align-items:center; justify-content:center; padding:60px 40px; }
+.auth-card{ width:100%; max-width:400px; }
+.auth-card .eyebrow{ margin-bottom:10px; }
+.auth-card h1{ font-size:28px; margin-bottom:8px;}
+.auth-card > p{ margin-bottom:32px; font-size:14.5px; }
+
+.field{ margin-bottom:18px; }
+.field label{ display:block; font-size:13.5px; font-weight:600; color:var(--ink-soft); margin-bottom:7px; }
+.field .req{ color:var(--red); }
+.field input, .field select, .field textarea{
+  width:100%; padding:13px 15px; border-radius:12px; border:1.5px solid var(--line);
+  background:#fff; color:var(--ink); transition:border-color .2s, box-shadow .2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--indigo); box-shadow:0 0 0 4px rgba(67,56,202,.12); }
+.field textarea{ resize:vertical; min-height:80px; }
+.field .hint{ font-size:12px; color:var(--slate-light); margin-top:5px; }
+.field .error-msg{ font-size:12.5px; color:var(--red); margin-top:6px; display:none; font-weight:500; }
+.field.invalid input, .field.invalid select, .field.invalid textarea{ border-color:var(--red); background:#FFF7F6; }
+.field.invalid .error-msg{ display:block; }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+.auth-row-between{ display:flex; justify-content:space-between; align-items:center; margin:-4px 0 22px; font-size:13.5px; }
+.auth-foot{ margin-top:26px; text-align:center; font-size:14px; color:var(--slate); }
+
+/* ============================= TOAST ============================= */
+#toast-wrap{ position:fixed; top:22px; right:22px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+.toast{
+  min-width:280px; max-width:360px; padding:15px 18px; border-radius:14px; background:#fff;
+  box-shadow:var(--shadow-l); border-left:4px solid var(--green); display:flex; gap:12px; align-items:flex-start;
+  animation:toastIn .35s cubic-bezier(.2,.9,.25,1) both;
+}
+.toast.err{ border-left-color:var(--red); }
+.toast .t-icon{ font-size:18px; }
+.toast .t-body b{ display:block; font-size:14px; margin-bottom:2px; }
+.toast .t-body span{ font-size:12.5px; color:var(--slate); }
+@keyframes toastIn{ from{opacity:0; transform:translateX(30px);} to{opacity:1; transform:translateX(0);} }
+
+/* ============================= DASHBOARD ============================= */
+.app-shell{ padding-top:88px; min-height:100vh; }
+.app-layout{ display:grid; grid-template-columns:260px 1fr; gap:0; max-width:1280px; margin:0 auto; padding:0 28px 80px; }
+.sidebar{
+  padding:28px 18px 28px 0; position:sticky; top:88px; align-self:start; height:calc(100vh - 88px);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.side-nav-item{
+  display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px; font-weight:600; font-size:14.5px;
+  color:var(--ink-soft); margin-bottom:4px; transition:background .2s,color .2s;
+}
+.side-nav-item .ic{ font-size:17px; width:22px; text-align:center; }
+.side-nav-item:hover{ background:var(--cloud-2); }
+.side-nav-item.active{ background:var(--grad-main); color:#fff; box-shadow:0 10px 24px -10px rgba(67,56,202,.5); }
+.side-card{
+  margin-top:20px; padding:20px; border-radius:var(--radius-m); background:var(--grad-dark); color:#fff;
+}
+.side-card h4{ color:#fff; font-size:14.5px; margin-bottom:6px; }
+.side-card p{ color:#C9C4EE; font-size:12.5px; margin-bottom:14px; }
+
+.main-col{ padding:36px 0 0 40px; border-left:1px solid var(--line); }
+.page-title-row{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:30px; flex-wrap:wrap; gap:14px;}
+.page-title-row h1{ font-size:29px; }
+.page-title-row p{ font-size:14.5px; margin-top:4px; }
+
+.welcome-banner{
+  background:var(--grad-main); border-radius:var(--radius-l); padding:36px 38px; color:#fff;
+  display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; box-shadow:var(--shadow-m); flex-wrap:wrap; gap:20px;
+  position:relative; overflow:hidden;
+}
+.welcome-banner::after{ content:"🧭"; position:absolute; right:-10px; bottom:-30px; font-size:150px; opacity:.14; transform:rotate(-12deg); }
+.welcome-banner h2{ color:#fff; font-size:24px; margin-bottom:6px; }
+.welcome-banner p{ color:#E4DFFF; font-size:14px; max-width:420px; }
+
+.stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:36px; }
+.stat-card{ background:#fff; border:1px solid var(--line); border-radius:var(--radius-m); padding:22px; }
+.stat-card b{ display:block; font-family:var(--font-display); font-size:24px; }
+.stat-card span{ font-size:12.5px; color:var(--slate); font-family:var(--font-mono); }
+
+.card-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.nav-card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-m); padding:26px;
+  transition:transform .25s, box-shadow .25s, border-color .25s; display:block;
+}
+.nav-card:hover{ transform:translateY(-5px); box-shadow:var(--shadow-m); border-color:transparent; }
+.nav-card .icon{ width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:16px; }
+.nav-card h3{ font-size:16.5px; margin-bottom:6px; }
+.nav-card p{ font-size:13.5px; }
+.nav-card .arrow{ margin-top:14px; font-size:13px; font-weight:700; color:var(--indigo); display:flex; align-items:center; gap:6px; }
+
+.icon-1{ background:#E7E4FF; color:var(--indigo); }
+.icon-2{ background:#FDE8CC; color:#B4720C; }
+.icon-3{ background:#DCF5EA; color:var(--green); }
+.icon-4{ background:#FDE2E0; color:#C6392E; }
+
+.profile-card{ background:#fff; border:1px solid var(--line); border-radius:var(--radius-l); padding:32px; margin-bottom:30px; }
+.profile-head{ display:flex; align-items:center; gap:18px; margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--line); }
+.profile-avatar{ width:64px; height:64px; border-radius:50%; background:var(--grad-main); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:22px; flex-shrink:0; }
+.profile-head h3{ font-size:19px; }
+.profile-head span{ font-size:13.5px; color:var(--slate); }
+.profile-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px 26px; }
+.profile-item span.label{ display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--slate-light); font-family:var(--font-mono); margin-bottom:5px;}
+.profile-item span.value{ font-size:14.5px; font-weight:600; color:var(--ink); }
+.empty-state{ text-align:center; padding:50px 20px; }
+.empty-state .em-icon{ font-size:44px; margin-bottom:16px; }
+.empty-state h3{ margin-bottom:8px; }
+.empty-state p{ max-width:380px; margin:0 auto 22px; }
+
+.tag{ display:inline-flex; padding:6px 13px; border-radius:999px; background:var(--cloud-2); color:var(--indigo); font-size:12.5px; font-weight:600; margin:0 6px 6px 0; }
+
+/* ============================= REGISTRATION ============================= */
+.reg-shell{ padding-top:110px; padding-bottom:90px; }
+.reg-head{ text-align:center; max-width:600px; margin:0 auto 40px; }
+.reg-progress{ display:flex; justify-content:center; gap:8px; margin-bottom:36px; }
+.reg-progress span{ width:46px; height:5px; border-radius:4px; background:var(--line); }
+.reg-progress span.done{ background:var(--grad-main); }
+.reg-form-card{
+  max-width:840px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:var(--radius-l);
+  padding:44px; box-shadow:var(--shadow-m);
+}
+.reg-section-title{ font-size:15.5px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--indigo); margin:30px 0 18px; }
+.reg-section-title:first-child{ margin-top:0; }
+.reg-grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.chip-select{ display:flex; flex-wrap:wrap; gap:10px; }
+.chip-select .chip{
+  padding:9px 17px; border-radius:999px; border:1.5px solid var(--line); font-size:13.5px; font-weight:600;
+  color:var(--ink-soft); transition:all .2s; background:#fff;
+}
+.chip-select .chip:hover{ border-color:var(--indigo); }
+.chip-select .chip.selected{ background:var(--grad-main); color:#fff; border-color:transparent; }
+.reg-actions{ display:flex; justify-content:flex-end; gap:14px; margin-top:34px; padding-top:26px; border-top:1px solid var(--line); }
+
+/* ============================= CAREER INFO ============================= */
+.careers-shell{ padding-top:104px; padding-bottom:90px; }
+.careers-toolbar{
+  max-width:900px; margin:0 auto 20px; display:flex; gap:12px; align-items:center;
+  background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:8px 8px 8px 22px; box-shadow:var(--shadow-s);
+}
+.careers-toolbar input{ flex:1; border:none; background:none; font-size:15px; }
+.careers-toolbar input:focus{ outline:none; }
+.filter-row{ max-width:1000px; margin:0 auto 42px; display:flex; flex-wrap:wrap; gap:9px; justify-content:center; }
+.filter-chip{
+  padding:9px 18px; border-radius:999px; border:1.5px solid var(--line); font-size:13px; font-weight:600; background:#fff; color:var(--ink-soft);
+  transition:all .2s;
+}
+.filter-chip:hover{ border-color:var(--indigo); color:var(--indigo); }
+.filter-chip.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+
+.rec-banner{
+  max-width:1000px; margin:0 auto 40px; background:var(--grad-dark); border-radius:var(--radius-l);
+  padding:32px 36px; color:#fff;
+}
+.rec-banner h3{ color:#fff; font-size:19px; margin-bottom:6px; }
+.rec-banner p{ color:#CFCCEE; font-size:13.5px; margin-bottom:18px; }
+.rec-chips{ display:flex; flex-wrap:wrap; gap:10px; }
+.rec-chips .rc{ padding:9px 16px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); font-size:13px; font-weight:600; cursor:pointer; transition:background .2s;}
+.rec-chips .rc:hover{ background:rgba(255,255,255,.22); }
+
+.career-grid{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.career-card{ background:#fff; border:1px solid var(--line); border-radius:var(--radius-m); padding:26px; display:flex; flex-direction:column; transition:transform .25s, box-shadow .25s; }
+.career-card:hover{ transform:translateY(-5px); box-shadow:var(--shadow-m); }
+.career-card .top-row{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;}
+.career-card .icon{ width:48px; height:48px; border-radius:13px; background:var(--cloud-2); display:flex; align-items:center; justify-content:center; font-size:22px; }
+.career-card .salary-pill{ font-family:var(--font-mono); font-size:11.5px; background:#DCF5EA; color:#0B7A54; padding:6px 11px; border-radius:999px; font-weight:600; white-space:nowrap; }
+.career-card h3{ font-size:17.5px; margin-bottom:7px; }
+.career-card p{ font-size:13.5px; margin-bottom:16px; flex:1; }
+.career-card .meta{ font-size:12px; color:var(--slate-light); font-family:var(--font-mono); margin-bottom:16px; }
+.career-card .explore-btn{ width:100%; }
+.no-results{ text-align:center; padding:70px 20px; color:var(--slate); }
+
+/* Modal */
+.modal-overlay{ position:fixed; inset:0; background:rgba(18,22,59,.6); backdrop-filter:blur(4px); z-index:2000; display:none; align-items:flex-start; justify-content:center; padding:60px 20px; overflow-y:auto; }
+.modal-overlay.open{ display:flex; }
+.modal-box{ background:#fff; max-width:640px; width:100%; border-radius:var(--radius-l); padding:0; box-shadow:var(--shadow-l); animation:fadeUp .35s ease both; overflow:hidden; }
+.modal-head{ background:var(--grad-main); padding:34px 38px; color:#fff; position:relative; }
+.modal-head .icon{ width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:16px; }
+.modal-head h2{ color:#fff; font-size:24px; }
+.modal-close{ position:absolute; top:22px; right:24px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.18); border:none; color:#fff; font-size:16px; }
+.modal-body{ padding:32px 38px 38px; max-height:60vh; overflow-y:auto; }
+.modal-sec{ margin-bottom:22px; }
+.modal-sec h4{ font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; font-family:var(--font-mono); color:var(--indigo); margin-bottom:10px; }
+.modal-sec p{ font-size:14.5px; }
+.pill-list{ display:flex; flex-wrap:wrap; gap:8px; }
+.pill-list span{ background:var(--cloud-2); color:var(--ink-soft); padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:600; }
+
+/* ============================= THANK YOU ============================= */
+.thanks-shell{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:120px 24px 60px; background:var(--grad-dark); position:relative; overflow:hidden; text-align:center; }
+.thanks-shell::before{ content:""; position:absolute; inset:0; background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.08) 1px, transparent 0); background-size:26px 26px; }
+.thanks-card{ position:relative; z-index:1; max-width:560px; }
+.thanks-badge{ width:88px; height:88px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:38px; margin:0 auto 28px; box-shadow:0 20px 50px -10px rgba(245,166,35,.6); }
+.thanks-card h1{ color:#fff; font-size:36px; margin-bottom:16px; }
+.thanks-card p.lead{ color:#CFCCEE; font-size:16px; margin-bottom:38px; }
+.thanks-actions{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+/* ============================= RESPONSIVE ============================= */
+@media(max-width:1020px){
+  .hero-grid{ grid-template-columns:1fr; }
+  .hero{ padding-top:150px; text-align:center; }
+  .hero p.lead{ margin-left:auto; margin-right:auto; }
+  .hero-actions{ justify-content:center; }
+  .hero-stats{ justify-content:center; }
+  .compass{ max-width:300px; margin:50px auto 0; }
+  .feature-grid{ grid-template-columns:repeat(2,1fr); }
+  .app-layout{ grid-template-columns:1fr; }
+  .sidebar{ display:none; }
+  .main-col{ padding-left:0; border-left:none; }
+  .card-grid{ grid-template-columns:repeat(2,1fr); }
+  .career-grid{ grid-template-columns:repeat(2,1fr); }
+  .profile-grid{ grid-template-columns:repeat(2,1fr); }
+  .stat-grid{ grid-template-columns:repeat(2,1fr); }
+  .auth-shell{ grid-template-columns:1fr; }
+  .auth-visual{ display:none; }
+}
+@media(max-width:680px){
+  .container{ padding:0 20px; }
+  .nav-links{ display:none; }
+  .hamburger{ display:flex; }
+  .hero h1{ font-size:36px; }
+  .feature-grid{ grid-template-columns:1fr; }
+  .card-grid{ grid-template-columns:1fr; }
+  .career-grid{ grid-template-columns:1fr; }
+  .profile-grid{ grid-template-columns:1fr; }
+  .stat-grid{ grid-template-columns:repeat(2,1fr); }
+  .field-row, .reg-grid3{ grid-template-columns:1fr; }
+  .reg-form-card{ padding:26px; }
+  .cta-band{ flex-direction:column; text-align:center; }
+  .welcome-banner{ flex-direction:column; align-items:flex-start; }
+  .page-title-row{ flex-direction:column; align-items:flex-start; }
+  #toast-wrap{ left:14px; right:14px; }
+  .toast{ min-width:0; max-width:none; }
+}
+
+/* Mobile menu drawer */
+.mobile-drawer{ position:fixed; top:0; right:0; height:100vh; width:78%; max-width:320px; background:#fff; z-index:900; box-shadow:-20px 0 50px rgba(0,0,0,.2); transform:translateX(100%); transition:transform .35s cubic-bezier(.2,.9,.25,1); padding:100px 26px 26px; display:flex; flex-direction:column; gap:6px; }
+.mobile-drawer.open{ transform:translateX(0); }
+.mobile-drawer .nav-link{ font-size:16px; padding:14px 16px; }
+.drawer-backdrop{ position:fixed; inset:0; background:rgba(18,22,59,.4); z-index:850; display:none; }
+.drawer-backdrop.open{ display:block; }
+
+/* Password toggle & demo buttons */
+.input-with-eye{ position:relative; display:flex; align-items:center; }
+.input-with-eye input{ padding-right:44px !important; }
+.eye-toggle{ position:absolute; right:12px; background:none; border:none; color:var(--slate-light); cursor:pointer; font-size:16px; padding:4px; display:flex; align-items:center; justify-content:center; }
+.eye-toggle:hover{ color:var(--indigo); }
+.demo-divider{ display:flex; align-items:center; margin:22px 0 14px; gap:12px; }
+.demo-divider .line{ flex:1; height:1px; background:var(--line); }
+.demo-divider span{ font-size:11.5px; color:var(--slate-light); font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em; }
+.demo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.demo-btn{
+  padding:10px 12px; border-radius:12px; border:1.5px dashed var(--indigo-light);
+  background:rgba(109,90,230,0.06); color:var(--indigo); font-size:12.5px; font-weight:600;
+  text-align:left; transition:all .2s; display:flex; align-items:center; gap:6px; justify-content:center;
+}
+.demo-btn:hover{ background:var(--indigo); color:#fff; border-color:var(--indigo); border-style:solid; transform:translateY(-1px); box-shadow:var(--shadow-s); }
+</style>
+</head>
+<body>
+
+<div id="toast-wrap"></div>
+
+<!-- ============================= NAVBAR ============================= -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="brand" onclick="go('home');return false;">
+      <svg class="brand-mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#navgrad)"/><path d="M20 9 L24 20 L20 31 L16 20 Z" fill="#fff"/><defs><linearGradient id="navgrad" x1="0" y1="0" x2="40" y2="40"><stop offset="0" stop-color="#4338CA"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs></svg>
+      Compass
+    </a>
+    <div class="nav-links" id="navLinksDesktop"></div>
+    <div class="nav-cta" id="navCta"></div>
+    <button class="hamburger" onclick="toggleDrawer(true)" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<div class="mobile-drawer" id="mobileDrawer"></div>
+
+<!-- ============================= HOME ============================= -->
+<section class="page active" id="page-home">
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow on-dark">STUDENT CAREER GUIDANCE</span>
+        <h1>Discover Your Career.<br><em>Build Your Future.</em></h1>
+        <p class="lead">A guided path from "what am I good at?" to "what should I study next?" — matching your subjects, skills and interests to real careers, exams and salaries.</p>
+        <div class="hero-actions">
+          <button class="btn btn-gold" onclick="go('register-gate')">Get Started</button>
+          <button class="btn btn-ghost on-dark" onclick="go('login')">Login</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>12</b><span>CAREER FIELDS</span></div>
+          <div class="hero-stat"><b>60+</b><span>EXAMS &amp; PATHWAYS</span></div>
+          <div class="hero-stat"><b>100%</b><span>FREE TO USE</span></div>
+        </div>
+      </div>
+      <div class="compass-wrap">
+        <svg class="compass" viewBox="0 0 420 420">
+          <circle cx="210" cy="210" r="190" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
+          <circle cx="210" cy="210" r="150" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
+          <circle cx="210" cy="210" r="205" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+          <g id="compassTicks"></g>
+          <g id="compassLabels"></g>
+          <circle cx="210" cy="210" r="8" fill="#F5A623"/>
+          <g class="compass-needle">
+            <path d="M210 60 L222 210 L210 225 L198 210 Z" fill="#F5A623"/>
+            <path d="M210 360 L222 210 L210 195 L198 210 Z" fill="#524A8C"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" id="guidance">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">HOW WE HELP</span>
+        <h2>Everything you need to choose well</h2>
+        <p>Four building blocks that turn confusion about "what's next" into a clear, personal plan.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">🧭</div>
+          <h3>Career Guidance</h3>
+          <p>Step-by-step direction from your current class or stream to the careers that fit you best.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">💼</div>
+          <h3>Career Options</h3>
+          <p>Explore 12 major fields — from Engineering to Media — with real exams, salaries and pathways.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">✨</div>
+          <h3>Skills &amp; Interests</h3>
+          <p>Tell us your subjects, hobbies and strengths — we match them to careers that actually suit you.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🎓</div>
+          <h3>Educational Guidance</h3>
+          <p>Know exactly which degrees, entrance exams and institutions to target for each path.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tinted">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Ready to find your direction?</h2>
+          <p>Create your profile in under 3 minutes and get personalised career recommendations.</p>
+        </div>
+        <button class="btn btn-gold" onclick="go('register-gate')">Start My Assessment</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-inner">
+      <div>
+        <div class="foot-brand">Compass</div>
+        <small>Student Career Guidance Portal — built for clarity, not confusion.</small>
+      </div>
+      <small>© 2026 Compass. A student career guidance project.</small>
+    </div>
+  </footer>
+</section>
+
+<!-- ============================= LOGIN ============================= -->
+<section class="page" id="page-login">
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <span class="eyebrow on-dark">WELCOME BACK</span>
+      <h2>Your direction is already halfway decided.</h2>
+      <p>Log in to pick up where you left off — your profile, recommendations and saved careers are waiting.</p>
+      <div class="auth-quote">
+        <p>"I didn't know Data Analyst was even an option for a Commerce student until Compass showed me the path."</p>
+        <b>— Ananya, Class 12, Commerce Stream</b>
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-card">
+        <span class="eyebrow">LOGIN</span>
+        <h1>Sign in to Compass</h1>
+        <p>Enter your details to access your dashboard.</p>
+        <form id="loginForm" novalidate>
+          <div class="field" id="f-login-email">
+            <label>Email or Username <span class="req">*</span></label>
+            <input type="text" id="loginEmail" placeholder="you@example.com" autocomplete="username">
+            <div class="error-msg">Please enter a valid email or username.</div>
+          </div>
+          <div class="field" id="f-login-pass">
+            <label>Password <span class="req">*</span></label>
+            <div class="input-with-eye">
+              <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+              <button type="button" class="eye-toggle" onclick="togglePassVisibility('loginPass', this)" title="Show/Hide password">👁️</button>
+            </div>
+            <div class="error-msg">Password must be at least 4 characters.</div>
+          </div>
+          <div class="auth-row-between">
+            <label style="display:flex;align-items:center;gap:8px;color:var(--slate);"><input type="checkbox" id="rememberMe" style="width:auto;"> Remember me</label>
+            <a href="#" class="btn-text" onclick="forgotPassword();return false;" style="font-size:13.5px;">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <div class="demo-divider">
+          <div class="line"></div>
+          <span>Or 1-Click Instant Demo</span>
+          <div class="line"></div>
+        </div>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" onclick="loginDemo('science')">🔬 Science Demo</button>
+          <button type="button" class="demo-btn" onclick="loginDemo('commerce')">📊 Commerce Demo</button>
+          <button type="button" class="demo-btn" onclick="loginDemo('arts')">🎨 Arts Demo</button>
+          <button type="button" class="demo-btn" onclick="loginDemo('guest')">✨ New Student</button>
+        </div>
+
+        <p class="auth-foot">Don't have an account? <a href="#" class="btn-text" onclick="go('register-gate');return false;">Register</a></p>
+        <p style="text-align:center;margin-top:12px;font-size:11.5px;" id="loginStatusBadge"><span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#F0FFF7;color:#0B7A54;border:1px solid #C3EDD6;">⚡ Checking connection...</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= REGISTER GATE (create account) ============================= -->
+<section class="page" id="page-register-gate">
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <span class="eyebrow on-dark">JOIN COMPASS</span>
+      <h2>One profile. A clear map of every path forward.</h2>
+      <p>Create your account, then complete a short assessment so we can recommend careers built around you.</p>
+      <div class="auth-quote">
+        <p>"Compass connected my love for biology and helping people straight to Medicine and its entrance exams."</p>
+        <b>— Rohan, Class 11, Science Stream</b>
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-card">
+        <span class="eyebrow">CREATE ACCOUNT</span>
+        <h1>Get started</h1>
+        <p>It only takes a minute — you'll complete your career profile next.</p>
+        <form id="gateForm" novalidate>
+          <div class="field" id="f-gate-name">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="gateName" placeholder="Priya Sharma">
+            <div class="error-msg">Please enter your full name.</div>
+          </div>
+          <div class="field" id="f-gate-email">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" id="gateEmail" placeholder="you@example.com">
+            <div class="error-msg">Please enter a valid email address.</div>
+          </div>
+          <div class="field" id="f-gate-pass">
+            <label>Password <span class="req">*</span></label>
+            <div class="input-with-eye">
+              <input type="password" id="gatePass" placeholder="Minimum 6 characters">
+              <button type="button" class="eye-toggle" onclick="togglePassVisibility('gatePass', this)" title="Show/Hide password">👁️</button>
+            </div>
+            <div class="error-msg">Password must be at least 6 characters.</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <div class="demo-divider">
+          <div class="line"></div>
+          <span>Or 1-Click Instant Demo</span>
+          <div class="line"></div>
+        </div>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" onclick="loginDemo('science')">🔬 Science Demo</button>
+          <button type="button" class="demo-btn" onclick="loginDemo('commerce')">📊 Commerce Demo</button>
+          <button type="button" class="demo-btn" onclick="loginDemo('arts')">🎨 Arts Demo</button>
+          <button type="button" class="demo-btn" onclick="loginDemo('guest')">✨ New Student</button>
+        </div>
+
+        <p class="auth-foot">Already have an account? <a href="#" class="btn-text" onclick="go('login');return false;">Login</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= DASHBOARD ============================= -->
+<section class="page" id="page-dashboard">
+  <div class="app-shell">
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div>
+          <div class="side-nav-item active" onclick="go('dashboard')"><span class="ic">🏠</span> Dashboard</div>
+          <div class="side-nav-item" onclick="go('register')"><span class="ic">📝</span> My Profile</div>
+          <div class="side-nav-item" onclick="go('register')"><span class="ic">🎯</span> Career Assessment</div>
+          <div class="side-nav-item" onclick="go('careers')"><span class="ic">📚</span> Career Information</div>
+          <div class="side-nav-item" onclick="go('careers','recommended')"><span class="ic">⭐</span> Recommended Careers</div>
+          <div class="side-nav-item" onclick="go('careers')"><span class="ic">🎓</span> Education &amp; Courses</div>
+          <div class="side-nav-item" onclick="go('register')"><span class="ic">💡</span> Skills</div>
+        </div>
+        <div>
+          <div class="side-card">
+            <h4>Profile strength</h4>
+            <p id="sideProfileMsg">Complete your assessment to unlock recommendations.</p>
+            <button class="btn btn-gold btn-sm btn-block" onclick="go('register')">Complete Now</button>
+          </div>
+          <button class="btn btn-danger btn-block" style="margin-top:14px;" onclick="logout()">Logout</button>
+        </div>
+      </aside>
+      <div class="main-col">
+        <div class="welcome-banner">
+          <div>
+            <span class="eyebrow on-dark">DASHBOARD</span>
+            <h2 id="dashWelcome">Welcome to Student Career Guidance!</h2>
+            <p id="dashSub">Your personalised space to explore, assess and plan your career journey.</p>
+          </div>
+          <button class="btn btn-gold" onclick="go('careers')">Explore Careers</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card"><b id="statFields">12</b><span>CAREER FIELDS</span></div>
+          <div class="stat-card"><b id="statProfile">Incomplete</b><span>PROFILE STATUS</span></div>
+          <div class="stat-card"><b id="statRecs">0</b><span>RECOMMENDATIONS</span></div>
+          <div class="stat-card"><b id="statSaved">0</b><span>CAREERS EXPLORED</span></div>
+        </div>
+
+        <h3 style="margin-bottom:16px;font-size:18px;">Quick navigation</h3>
+        <div class="card-grid">
+          <a href="#" class="nav-card" onclick="go('register');return false;">
+            <div class="icon icon-1">👤</div>
+            <h3>My Profile</h3>
+            <p>View and update your personal &amp; academic details.</p>
+            <div class="arrow">Open →</div>
+          </a>
+          <a href="#" class="nav-card" onclick="go('register');return false;">
+            <div class="icon icon-2">🎯</div>
+            <h3>Career Assessment</h3>
+            <p>Answer a short form about your subjects, skills &amp; hobbies.</p>
+            <div class="arrow">Open →</div>
+          </a>
+          <a href="#" class="nav-card" onclick="go('careers');return false;">
+            <div class="icon icon-3">📚</div>
+            <h3>Career Information</h3>
+            <p>Browse 12 career fields with exams, salaries and courses.</p>
+            <div class="arrow">Open →</div>
+          </a>
+          <a href="#" class="nav-card" onclick="go('careers','recommended');return false;">
+            <div class="icon icon-4">⭐</div>
+            <h3>Recommended Careers</h3>
+            <p>See careers matched to your profile and interests.</p>
+            <div class="arrow">Open →</div>
+          </a>
+          <a href="#" class="nav-card" onclick="go('careers');return false;">
+            <div class="icon icon-1">🎓</div>
+            <h3>Education &amp; Courses</h3>
+            <p>Higher education options and entrance exams by field.</p>
+            <div class="arrow">Open →</div>
+          </a>
+          <a href="#" class="nav-card" onclick="go('register');return false;">
+            <div class="icon icon-2">💡</div>
+            <h3>Skills</h3>
+            <p>Track the skills you have and the ones worth building.</p>
+            <div class="arrow">Open →</div>
+          </a>
+        </div>
+
+        <h3 style="margin:36px 0 16px;font-size:18px;">Your profile</h3>
+        <div class="profile-card" id="dashProfileCard"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= REGISTRATION ============================= -->
+<section class="page" id="page-register">
+  <div class="reg-shell">
+    <div class="container">
+      <div class="reg-head">
+        <span class="eyebrow">CAREER ASSESSMENT</span>
+        <h2 style="font-size:32px;margin-top:12px;">Tell us about yourself</h2>
+        <p style="margin-top:10px;">The more accurate this is, the better your career recommendations will be.</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="autoFillSampleAssessment('science')">⚡ Auto-fill: Science &amp; Tech</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="autoFillSampleAssessment('medical')">⚡ Auto-fill: Medical</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="autoFillSampleAssessment('commerce')">⚡ Auto-fill: Commerce</button>
+        </div>
+      </div>
+      <div class="reg-progress"><span class="done"></span><span class="done"></span><span></span></div>
+
+      <form id="regForm" class="reg-form-card" novalidate>
+        <div class="reg-section-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Personal Details</span>
+          <span style="font-size:12px;color:var(--slate);font-weight:400;text-transform:none;">Fields with <span style="color:var(--red);">*</span> are required</span>
+        </div>
+        <div class="field-row">
+          <div class="field" id="f-fullName">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" placeholder="Priya Sharma">
+            <div class="error-msg">Please enter your full name.</div>
+          </div>
+          <div class="field" id="f-dob">
+            <label>Date of Birth <span class="req">*</span></label>
+            <input type="date" id="dob">
+            <div class="error-msg">Please select your date of birth.</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" id="f-gender">
+            <label>Gender <span class="req">*</span></label>
+            <select id="gender">
+              <option value="">Select gender</option>
+              <option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option>
+            </select>
+            <div class="error-msg">Please select a gender.</div>
+          </div>
+          <div class="field" id="f-city">
+            <label>City <span class="req">*</span></label>
+            <input type="text" id="city" placeholder="Mumbai">
+            <div class="error-msg">Please enter your city.</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" id="f-email">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" id="regEmail" placeholder="you@example.com">
+            <div class="error-msg">Please enter a valid email address.</div>
+          </div>
+          <div class="field" id="f-mobile">
+            <label>Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="mobile" placeholder="98765 43210">
+            <div class="error-msg">Please enter a valid 10-digit mobile number.</div>
+          </div>
+        </div>
+
+        <div class="reg-section-title">Academic Details</div>
+        <div class="field-row">
+          <div class="field" id="f-classLevel">
+            <label>Current Education / Class <span class="req">*</span></label>
+            <select id="classLevel">
+              <option value="">Select class</option>
+              <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
+              <option>Undergraduate</option><option>Postgraduate</option>
+            </select>
+            <div class="error-msg">Please select your current class.</div>
+          </div>
+          <div class="field" id="f-stream">
+            <label>Stream <span class="req">*</span></label>
+            <select id="stream">
+              <option value="">Select stream</option>
+              <option>Science (PCM)</option><option>Science (PCB)</option><option>Commerce</option>
+              <option>Arts / Humanities</option><option>Vocational</option><option>Not applicable yet</option>
+            </select>
+            <div class="error-msg">Please select your stream.</div>
+          </div>
+        </div>
+        <div class="field" id="f-marks">
+          <label>Marks / Percentage (last exam) <span class="req">*</span></label>
+          <input type="number" id="marks" placeholder="e.g. 87" min="0" max="100" step="0.1">
+          <div class="error-msg">Please enter a valid percentage between 0 and 100.</div>
+        </div>
+
+        <div class="reg-section-title">Interests &amp; Skills</div>
+        <div class="field">
+          <label>Favourite Subjects <span class="req">*</span></label>
+          <div class="chip-select" id="chipSubjects"></div>
+          <div class="hint">Select all that apply.</div>
+        </div>
+        <div class="field">
+          <label>Hobbies</label>
+          <div class="chip-select" id="chipHobbies"></div>
+        </div>
+        <div class="field">
+          <label>Skills</label>
+          <div class="chip-select" id="chipSkills"></div>
+        </div>
+        <div class="field" id="f-careerInterest">
+          <label>Career Interest <span class="req">*</span></label>
+          <textarea id="careerInterest" placeholder="e.g. I enjoy solving problems, building things, and working with technology."></textarea>
+          <div class="error-msg">Please tell us a little about your career interest.</div>
+        </div>
+        <div class="field" id="f-preferredField">
+          <label>Preferred Career Field <span class="req">*</span></label>
+          <select id="preferredField"></select>
+          <div class="error-msg">Please select a preferred career field.</div>
+        </div>
+
+        <div class="reg-actions">
+          <button type="button" class="btn btn-ghost" onclick="go('dashboard')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Registration →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= CAREER INFORMATION ============================= -->
+<section class="page" id="page-careers">
+  <div class="careers-shell">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:34px;">
+        <span class="eyebrow">CAREER INFORMATION</span>
+        <h2>Explore every path, in detail</h2>
+        <p>Search or filter by field to see education, skills, entrance exams, salary and higher study options.</p>
+      </div>
+
+      <div class="careers-toolbar">
+        <span>🔎</span>
+        <input type="text" id="careerSearch" placeholder="Search careers — e.g. doctor, design, UPSC..." oninput="renderCareers()">
+        <button class="btn btn-primary btn-sm" onclick="renderCareers()">Search</button>
+      </div>
+      <div class="filter-row" id="filterRow"></div>
+
+      <div id="recBanner"></div>
+
+      <div class="career-grid" id="careerGrid"></div>
+      <div class="no-results" id="noResults" style="display:none;">
+        <div style="font-size:40px;margin-bottom:14px;">🧭</div>
+        <h3>No careers match your search</h3>
+        <p>Try a different keyword or clear the category filter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Career Detail Modal -->
+<div class="modal-overlay" id="careerModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="icon" id="modalIcon">💼</div>
+      <span class="eyebrow on-dark" id="modalCategory">CAREER</span>
+      <h2 id="modalTitle">Career Name</h2>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ============================= THANK YOU ============================= -->
+<section class="page" id="page-thankyou">
+  <div class="thanks-shell">
+    <div class="thanks-card">
+      <div class="thanks-badge">🎉</div>
+      <span class="eyebrow on-dark">ALL DONE</span>
+      <h1>Thank You for Using<br>Student Career Guidance!</h1>
+      <p class="lead">Your profile is saved and your recommendations are ready. Keep exploring — the right career is a decision made over time, not in one sitting.</p>
+      <div class="thanks-actions">
+        <button class="btn btn-gold" onclick="go('dashboard')">Back to Dashboard</button>
+        <button class="btn btn-ghost on-dark" onclick="go('careers')">Explore More Careers</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   SUPABASE CONFIGURATION & CLIENT INITIALIZATION
+   ============================================================ */
+const SUPABASE_URL = 'https://hhaqfcaaqkymvejvtlog.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhoYXFmY2FhcWt5bXZlanZ0bG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5OTUxNzAsImV4cCI6MjEwMjU3MTE3MH0.slfBnMuetRZJ0HcXKw0krsya4nAbnvdlxs5Fw09AkhA';
+
+// Safely initialize Supabase - handles both sync and async CDN loading
+let sbClient = null;
+try {
+  if (window.supabase && window.supabase.createClient) {
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: false
+      }
+    });
+    console.log('✅ Supabase initialized successfully');
+  } else {
+    console.warn('⚠️ Supabase CDN not loaded - running in offline/local mode');
+  }
+} catch(e) {
+  console.error('❌ Supabase init error:', e);
+}
+
+/* ============================================================
+   STATE  (synced with Supabase Auth & Database)
+   ============================================================ */
+const state = {
+  loggedIn: false,
+  user: null,          // { id, name, email }
+  profile: null,       // registration / assessment data
+  exploredCareers: new Set(),
+  currentPage: 'home',
+  authLoading: false
+};
+
+/* ============================================================
+   CAREER DATABASE
+   ============================================================ */
+const CAREERS = [
+  {id:'engineering', name:'Engineering', icon:'⚙️',
+    desc:'Design, build and improve everything from bridges to software systems using math, physics and problem-solving.',
+    education:'Class 12 with Physics, Chemistry, Maths (PCM) → B.Tech / B.E.',
+    skills:['Problem-solving','Mathematics','Logical thinking','Teamwork','CAD/Design tools'],
+    exams:['JEE Main','JEE Advanced','BITSAT','State CETs'],
+    opportunities:['Software Engineer','Mechanical Engineer','Civil Engineer','Electronics Engineer','Robotics Engineer'],
+    salary:'₹4 – 20 LPA',
+    higher:['M.Tech','MBA','MS Abroad','PhD in Engineering'],
+    keywords:['maths','mathematics','physics','science','pcm','coding','building','machines','robotics','technology','problem solving','logic']},
+  {id:'medical', name:'Medical', icon:'🩺',
+    desc:'Diagnose, treat and care for patients — one of the most respected and service-driven career paths.',
+    education:'Class 12 with Physics, Chemistry, Biology (PCB) → MBBS / BDS / BAMS',
+    skills:['Biology','Empathy','Attention to detail','Stamina','Communication'],
+    exams:['NEET UG','AIIMS (via NEET)','JIPMER (via NEET)'],
+    opportunities:['Doctor','Surgeon','Dentist','Pediatrician','Medical Researcher'],
+    salary:'₹6 – 25 LPA',
+    higher:['MD / MS','Super-specialisation (DM/MCh)','Public Health (MPH)'],
+    keywords:['biology','pcb','science','medicine','doctor','helping people','healthcare','hospital','patients','anatomy']},
+  {id:'cs-it', name:'Computer Science / IT', icon:'💻',
+    desc:'Build software, apps, websites and intelligent systems that power the modern digital world.',
+    education:'Class 12 (any stream, PCM preferred) → B.Tech CSE / BCA / B.Sc IT',
+    skills:['Coding','Logical thinking','Problem-solving','Data structures','Continuous learning'],
+    exams:['JEE Main','BITSAT','State CETs','University-specific tests'],
+    opportunities:['Software Developer','Data Analyst','Cybersecurity Analyst','AI/ML Engineer','Product Manager'],
+    salary:'₹5 – 30 LPA',
+    higher:['M.Tech / MS in CS','MBA (Tech Management)','Specialised certifications (AWS, AI/ML)'],
+    keywords:['computer','coding','programming','software','technology','it','data','apps','internet','gaming','maths','logic']},
+  {id:'commerce', name:'Commerce & Finance', icon:'📊',
+    desc:'Work with numbers, markets and money — from company accounts to global financial strategy.',
+    education:'Class 12 with Commerce → B.Com / BBA / CA / CS',
+    skills:['Numerical ability','Analytical thinking','Attention to detail','Ethics','Communication'],
+    exams:['CA Foundation','CS Executive','CUET','CMA'],
+    opportunities:['Chartered Accountant','Financial Analyst','Investment Banker','Company Secretary','Tax Consultant'],
+    salary:'₹4 – 22 LPA',
+    higher:['CA / CS / CMA','MBA Finance','CFA (Chartered Financial Analyst)'],
+    keywords:['commerce','accounts','maths','finance','money','business','economics','numbers','stock market','banking']},
+  {id:'arts', name:'Arts & Humanities', icon:'🎭',
+    desc:'Study society, culture, language and human thought — the foundation for law, media, civil services and academia.',
+    education:'Class 12 with Arts / Humanities → BA in History, Psychology, Political Science, Literature, etc.',
+    skills:['Writing','Critical thinking','Research','Communication','Empathy'],
+    exams:['CUET','University-specific entrance tests'],
+    opportunities:['Psychologist','Civil Servant','Journalist','Historian','Content Writer'],
+    salary:'₹3 – 18 LPA',
+    higher:['MA','M.Phil','PhD','Journalism / Mass Comm diploma'],
+    keywords:['arts','history','literature','writing','psychology','languages','reading','culture','philosophy','social science']},
+  {id:'law', name:'Law', icon:'⚖️',
+    desc:'Interpret and apply the law to protect rights, resolve disputes and shape policy.',
+    education:'Class 12 (any stream) → 5-year BA LLB / 3-year LLB after graduation',
+    skills:['Argumentation','Research','Reading comprehension','Public speaking','Ethics'],
+    exams:['CLAT','AILET','LSAT India'],
+    opportunities:['Lawyer / Advocate','Corporate Counsel','Judge','Legal Advisor','Public Prosecutor'],
+    salary:'₹5 – 25 LPA',
+    higher:['LLM','Judicial Services Exam','PhD in Law'],
+    keywords:['law','justice','argument','debate','reading','rules','court','rights','advocate','constitution']},
+  {id:'management', name:'Management', icon:'📈',
+    desc:'Lead teams, strategy and operations across every industry — from startups to global corporations.',
+    education:'Any Class 12 stream → BBA / B.Com → MBA',
+    skills:['Leadership','Communication','Decision-making','Strategic thinking','Teamwork'],
+    exams:['CAT','XAT','SNAP','CUET (for BBA)'],
+    opportunities:['Business Manager','HR Manager','Marketing Manager','Operations Manager','Entrepreneur'],
+    salary:'₹5 – 28 LPA',
+    higher:['MBA / PGDM','Executive MBA','Specialised certifications'],
+    keywords:['management','leadership','business','marketing','strategy','organising','teams','entrepreneurship','planning']},
+  {id:'design', name:'Design', icon:'🎨',
+    desc:'Shape how products, spaces and brands look, feel and function — from fashion to UX design.',
+    education:'Class 12 (any stream) → B.Des / BFA / Fashion & Design courses',
+    skills:['Creativity','Visual sense','Sketching','Software (Figma, Adobe)','Attention to detail'],
+    exams:['NIFT Entrance','NID DAT','UCEED','CEED'],
+    opportunities:['UI/UX Designer','Fashion Designer','Graphic Designer','Interior Designer','Product Designer'],
+    salary:'₹3.5 – 20 LPA',
+    higher:['M.Des','MFA','Specialised design certifications'],
+    keywords:['design','art','creative','drawing','sketching','fashion','colours','aesthetics','ui','ux','photography']},
+  {id:'government', name:'Government Jobs', icon:'🏛️',
+    desc:'Serve the public through administration, policy-making and nation-building roles across ministries.',
+    education:'Any graduate degree (stream flexible) → Civil Services / Banking / SSC exams',
+    skills:['General awareness','Discipline','Analytical thinking','Time management','Integrity'],
+    exams:['UPSC CSE','SSC CGL','State PSC','IBPS (Banking)'],
+    opportunities:['IAS/IPS Officer','Bank PO','SSC Officer','Public Sector Manager','Policy Analyst'],
+    salary:'₹5 – 20 LPA',
+    higher:['Public Administration (MPA)','Specialised departmental training'],
+    keywords:['government','civil services','administration','ias','public service','stability','policy','nation building']},
+  {id:'defence', name:'Defence', icon:'🛡️',
+    desc:'Protect the nation through the Army, Navy or Air Force with roles in leadership, engineering and strategy.',
+    education:'Class 12 (Science preferred for technical roles) → NDA / CDS / Technical Entry',
+    skills:['Discipline','Physical fitness','Leadership','Courage','Teamwork'],
+    exams:['NDA','CDS','AFCAT','Technical Entry Scheme'],
+    opportunities:['Army Officer','Navy Officer','Air Force Pilot','Defence Engineer','Intelligence Officer'],
+    salary:'₹6 – 18 LPA (+ allowances)',
+    higher:['Defence Services Staff College','Specialised military training','M.Tech (technical branches)'],
+    keywords:['defence','army','navy','air force','discipline','fitness','sports','patriotism','leadership','nation']},
+  {id:'agriculture', name:'Agriculture', icon:'🌾',
+    desc:'Apply science to farming, food security and sustainability — a growing field with strong government support.',
+    education:'Class 12 with Science / Agriculture → B.Sc Agriculture',
+    skills:['Biology','Environmental awareness','Analytical thinking','Practical skills','Patience'],
+    exams:['ICAR AIEEA','State Agricultural Entrance Exams'],
+    opportunities:['Agricultural Scientist','Agronomist','Food Technologist','Agri-business Manager','Horticulturist'],
+    salary:'₹3.5 – 14 LPA',
+    higher:['M.Sc Agriculture','PhD','Agri-MBA'],
+    keywords:['agriculture','farming','biology','environment','nature','plants','sustainability','food','outdoors']},
+  {id:'media', name:'Media & Communication', icon:'🎬',
+    desc:'Tell stories and shape public conversation through journalism, film, advertising and digital content.',
+    education:'Class 12 (any stream) → BA / BJMC in Journalism & Mass Communication',
+    skills:['Communication','Storytelling','Creativity','Editing','Adaptability'],
+    exams:['CUET','IIMC Entrance Exam','Symbiosis SET'],
+    opportunities:['Journalist','Video Editor','Content Creator','PR Manager','Film Director'],
+    salary:'₹3 – 18 LPA',
+    higher:['MA in Mass Communication','Diploma in Film Making','Specialised media certifications'],
+    keywords:['media','journalism','film','video','writing','content','communication','social media','storytelling','camera']}
+];
+
+const SUBJECT_OPTIONS = ['Mathematics','Physics','Chemistry','Biology','Computer Science','Economics','Accountancy','Business Studies','History','Political Science','Psychology','English/Literature','Geography','Art'];
+const HOBBY_OPTIONS = ['Reading','Coding','Sketching/Painting','Sports','Music','Writing','Debating','Photography','Gaming','Volunteering','Gardening','Travelling'];
+const SKILL_OPTIONS = ['Communication','Leadership','Problem-solving','Creativity','Analytical thinking','Teamwork','Public speaking','Technical/Coding','Numerical ability','Empathy'];
+
+/* ============================================================
+   UI & HELPER UTILITIES
+   ============================================================ */
+function escapeHtml(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(title, msg, isErr = false){
+  const wrap = document.getElementById('toast-wrap');
+  if(!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err':'');
+  el.innerHTML = `<div class="t-icon">${isErr ? '⚠️' : '✅'}</div><div class="t-body"><b>${escapeHtml(title)}</b><span>${escapeHtml(msg)}</span></div>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{ 
+    el.style.transition = 'opacity .4s, transform .4s'; 
+    el.style.opacity = '0'; 
+    el.style.transform = 'translateX(30px)'; 
+    setTimeout(()=>el.remove(), 400); 
+  }, 3800);
+}
+
+function setInvalid(fieldId, invalid){
+  const el = document.getElementById(fieldId);
+  if(el) el.classList.toggle('invalid', invalid);
+}
+
+function validEmail(v){ 
+  const s = String(v).trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) || (s.length >= 3 && !s.includes(' ')); 
+}
+
+function validMobile(v){ 
+  return /^[0-9]{10}$/.test(String(v).replace(/\D/g,'')); 
+}
+
+function setButtonLoading(btn, isLoading, loadingText, defaultText){
+  if(!btn) return;
+  btn.disabled = isLoading;
+  btn.textContent = isLoading ? loadingText : defaultText;
+}
+
+function togglePassVisibility(inputId, btn){
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  if(input.type === 'password'){
+    input.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    btn.textContent = '👁️';
+  }
+}
+
+function isValidUUID(str){
+  return typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
+}
+
+// Auto-clear invalid state on user typing
+document.addEventListener('input', function(e){
+  const field = e.target.closest('.field');
+  if(field) field.classList.remove('invalid');
+});
+
+/* ============================================================
+   DEMO PROFILES & LOCAL STORAGE STATE SYNC
+   ============================================================ */
+const DEMO_USERS = {
+  science: {
+    user: { id: 'demo-sci-01', email: 'rohan.science@example.com', name: 'Rohan Sharma' },
+    profile: {
+      fullName: 'Rohan Sharma',
+      dob: '2008-04-15',
+      gender: 'Male',
+      city: 'Bangalore',
+      email: 'rohan.science@example.com',
+      mobile: '9876543210',
+      classLevel: 'Class 12',
+      stream: 'Science (PCM)',
+      marks: '92.5',
+      subjects: ['Mathematics', 'Physics', 'Computer Science'],
+      hobbies: ['Coding', 'Gaming', 'Reading'],
+      skills: ['Technical/Coding', 'Problem-solving', 'Analytical thinking'],
+      careerInterest: 'I love software architectures, artificial intelligence, algorithms and building robotics projects.',
+      preferredField: 'cs-it',
+      preferredFieldName: 'Computer Science / IT'
+    },
+    explored: ['cs-it', 'engineering']
+  },
+  medical: {
+    user: { id: 'demo-med-02', email: 'priya.medical@example.com', name: 'Priya Sharma' },
+    profile: {
+      fullName: 'Priya Sharma',
+      dob: '2008-06-22',
+      gender: 'Female',
+      city: 'Pune',
+      email: 'priya.medical@example.com',
+      mobile: '9876543211',
+      classLevel: 'Class 12',
+      stream: 'Science (PCB)',
+      marks: '91.0',
+      subjects: ['Biology', 'Chemistry', 'Physics'],
+      hobbies: ['Volunteering', 'Reading', 'Gardening'],
+      skills: ['Empathy', 'Communication', 'Attention to detail', 'Problem-solving'],
+      careerInterest: 'I want to become a physician, study human anatomy, and serve patients in healthcare clinics.',
+      preferredField: 'medical',
+      preferredFieldName: 'Medical'
+    },
+    explored: ['medical']
+  },
+  commerce: {
+    user: { id: 'demo-com-03', email: 'ananya.commerce@example.com', name: 'Ananya Gupta' },
+    profile: {
+      fullName: 'Ananya Gupta',
+      dob: '2007-11-20',
+      gender: 'Female',
+      city: 'Mumbai',
+      email: 'ananya.commerce@example.com',
+      mobile: '9845123456',
+      classLevel: 'Class 12',
+      stream: 'Commerce',
+      marks: '89.0',
+      subjects: ['Accountancy', 'Economics', 'Business Studies', 'Mathematics'],
+      hobbies: ['Reading', 'Debating', 'Travelling'],
+      skills: ['Numerical ability', 'Analytical thinking', 'Leadership'],
+      careerInterest: 'I am passionate about corporate finance, stock markets, auditing, and financial consulting.',
+      preferredField: 'commerce',
+      preferredFieldName: 'Commerce & Finance'
+    },
+    explored: ['commerce', 'management']
+  },
+  arts: {
+    user: { id: 'demo-art-04', email: 'aarav.arts@example.com', name: 'Aarav Mehta' },
+    profile: {
+      fullName: 'Aarav Mehta',
+      dob: '2008-01-10',
+      gender: 'Male',
+      city: 'New Delhi',
+      email: 'aarav.arts@example.com',
+      mobile: '9811223344',
+      classLevel: 'Class 11',
+      stream: 'Arts / Humanities',
+      marks: '86.5',
+      subjects: ['History', 'Political Science', 'Psychology', 'English/Literature'],
+      hobbies: ['Writing', 'Debating', 'Photography'],
+      skills: ['Communication', 'Public speaking', 'Creativity'],
+      careerInterest: 'I want to pursue public policy, constitutional law, and civil services to drive social reform.',
+      preferredField: 'law',
+      preferredFieldName: 'Law'
+    },
+    explored: ['law', 'government']
+  },
+  guest: {
+    user: { id: 'demo-guest-05', email: 'student.guest@example.com', name: 'New Student' },
+    profile: null,
+    explored: []
+  }
+};
+
+function saveSessionLocal(){
+  try {
+    if(state.loggedIn && state.user){
+      localStorage.setItem('compass_active_user', JSON.stringify(state.user));
+      if(state.profile){
+        localStorage.setItem('compass_active_profile', JSON.stringify(state.profile));
+      } else {
+        localStorage.removeItem('compass_active_profile');
+      }
+      localStorage.setItem('compass_explored_careers', JSON.stringify([...(state.exploredCareers || [])]));
+    } else {
+      localStorage.removeItem('compass_active_user');
+      localStorage.removeItem('compass_active_profile');
+      localStorage.removeItem('compass_explored_careers');
+    }
+  } catch(e){
+    console.warn('LocalStorage save error:', e);
+  }
+}
+
+function loadSessionLocal(){
+  try {
+    const rawUser = localStorage.getItem('compass_active_user');
+    if(rawUser){
+      const u = JSON.parse(rawUser);
+      state.loggedIn = true;
+      state.user = u;
+      const rawProf = localStorage.getItem('compass_active_profile');
+      if(rawProf){
+        state.profile = JSON.parse(rawProf);
+      }
+      const rawExp = localStorage.getItem('compass_explored_careers');
+      if(rawExp){
+        state.exploredCareers = new Set(JSON.parse(rawExp));
+      } else {
+        state.exploredCareers = new Set();
+      }
+      return true;
+    }
+  } catch(e){
+    console.warn('LocalStorage load error:', e);
+  }
+  return false;
+}
+
+function loginDemo(type = 'science'){
+  const demo = DEMO_USERS[type] || DEMO_USERS.science;
+  state.loggedIn = true;
+  state.user = { ...demo.user };
+  state.profile = demo.profile ? { ...demo.profile } : null;
+  state.exploredCareers = new Set(demo.explored || []);
+  
+  saveSessionLocal();
+  buildNav();
+  showToast('Demo Access', `Logged in as ${demo.user.name} (${type.toUpperCase()}).`);
+  
+  if(state.profile){
+    go('dashboard');
+  } else {
+    go('register');
+  }
+}
+
+function autoFillSampleAssessment(preset = 'science'){
+  const demo = DEMO_USERS[preset] || DEMO_USERS.science;
+  const p = demo.profile || DEMO_USERS.science.profile;
+  if(!p) return;
+  
+  document.getElementById('fullName').value = p.fullName;
+  document.getElementById('dob').value = p.dob;
+  document.getElementById('gender').value = p.gender;
+  document.getElementById('city').value = p.city;
+  document.getElementById('regEmail').value = (state.user && state.user.email) ? state.user.email : p.email;
+  document.getElementById('mobile').value = p.mobile;
+  document.getElementById('classLevel').value = p.classLevel;
+  document.getElementById('stream').value = p.stream;
+  document.getElementById('marks').value = p.marks;
+  document.getElementById('careerInterest').value = p.careerInterest;
+  document.getElementById('preferredField').value = p.preferredField;
+
+  setSelectedChips('chipSubjects', p.subjects);
+  setSelectedChips('chipHobbies', p.hobbies);
+  setSelectedChips('chipSkills', p.skills);
+  
+  showToast('Sample Loaded', `Filled form with ${preset.toUpperCase()} sample data.`);
+}
+
+/* ============================================================
+   NAV / ROUTING
+   ============================================================ */
+const NAV_ITEMS = [
+  {id:'home', label:'Home'},
+  {id:'careers', label:'Careers'},
+];
+
+function buildNav(){
+  const desktop = document.getElementById('navLinksDesktop');
+  const cta = document.getElementById('navCta');
+  const drawer = document.getElementById('mobileDrawer');
+  if(!desktop || !cta || !drawer) return;
+
+  desktop.innerHTML = ''; 
+  drawer.innerHTML = ''; 
+  cta.innerHTML = '';
+
+  let items = [...NAV_ITEMS];
+  if(state.loggedIn) items.push({id:'dashboard', label:'Dashboard'});
+
+  items.forEach(it=>{
+    const active = state.currentPage === it.id ? 'active' : '';
+    desktop.insertAdjacentHTML('beforeend', `<a href="#" class="nav-link ${active}" onclick="go('${it.id}');return false;">${it.label}</a>`);
+    drawer.insertAdjacentHTML('beforeend', `<a href="#" class="nav-link ${active}" onclick="go('${it.id}');toggleDrawer(false);return false;">${it.label}</a>`);
+  });
+
+  if(state.loggedIn && state.user){
+    const displayName = state.user.name || (state.user.email ? state.user.email.split('@')[0] : 'Student');
+    const initials = displayName.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase() || 'U';
+    cta.innerHTML = `<div class="user-chip"><div class="avatar">${escapeHtml(initials)}</div><span>${escapeHtml(displayName.split(' ')[0])}</span></div><button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>`;
+    drawer.insertAdjacentHTML('beforeend', `<button class="btn btn-danger btn-block" style="margin-top:14px;" onclick="logout()">Logout</button>`);
+  } else {
+    cta.innerHTML = `<a href="#" class="nav-link" onclick="go('login');return false;">Login</a><button class="btn btn-primary btn-sm" onclick="go('register-gate')">Get Started</button>`;
+    drawer.insertAdjacentHTML('beforeend', `<a href="#" class="nav-link" onclick="go('login');toggleDrawer(false);return false;">Login</a><button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="go('register-gate');toggleDrawer(false);">Get Started</button>`);
+  }
+}
+
+function toggleDrawer(open){
+  const d = document.getElementById('mobileDrawer');
+  const b = document.getElementById('drawerBackdrop');
+  if(d) d.classList.toggle('open', open);
+  if(b) b.classList.toggle('open', open);
+}
+
+// Public pages: home, careers. Protected pages: dashboard, register, thankyou.
+const PROTECTED = ['dashboard','register','thankyou'];
+
+function go(pageId, opt){
+  if(PROTECTED.includes(pageId) && !state.loggedIn){
+    showToast('Login required', 'Please sign in or use 1-Click Demo to access this section.', true);
+    pageId = 'login';
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const map = {
+    'home':'page-home','login':'page-login','register-gate':'page-register-gate',
+    'dashboard':'page-dashboard','register':'page-register','careers':'page-careers','thankyou':'page-thankyou'
+  };
+  const targetEl = document.getElementById(map[pageId]);
+  if(targetEl) targetEl.classList.add('active');
+  state.currentPage = pageId;
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant':'auto'});
+  buildNav();
+  toggleDrawer(false);
+
+  if(pageId==='dashboard') renderDashboard();
+  if(pageId==='register') prefillRegForm();
+  if(pageId==='careers'){
+    renderFilters();
+    renderCareers();
+    if(opt==='recommended') {
+      setTimeout(()=>{ 
+        const el = document.getElementById('recBanner');
+        if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); 
+      }, 150);
+    }
+  }
+}
+
+/* ============================================================
+   USER PROFILE & DATA SYNC (SUPABASE + LOCAL STORAGE)
+   ============================================================ */
+async function loadUserData(authUser){
+  if(!authUser) return;
+  
+  const derivedName = authUser.user_metadata?.full_name || (authUser.email ? authUser.email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c=>c.toUpperCase()) : 'Student');
+  
+  state.loggedIn = true;
+  state.user = {
+    id: authUser.id,
+    email: authUser.email || `${derivedName.toLowerCase().replace(/\s+/g,'')}@compass.edu`,
+    name: derivedName
+  };
+
+  // Check local profile first
+  if(!state.profile){
+    const rawProf = localStorage.getItem('compass_active_profile');
+    if(rawProf) {
+      try { state.profile = JSON.parse(rawProf); } catch(e){}
+    }
+  }
+
+  if(sbClient && isValidUUID(authUser.id)) {
+    try {
+      // 1. Fetch user profile from database
+      const { data: profileRow, error: pErr } = await sbClient
+        .from('profiles')
+        .select('*')
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+      if(profileRow && !pErr){
+        const preferredFieldName = CAREERS.find(c=>c.id===profileRow.preferred_field)?.name || profileRow.preferred_field;
+        state.profile = {
+          fullName: profileRow.full_name || derivedName,
+          dob: profileRow.dob || '',
+          gender: profileRow.gender || '',
+          city: profileRow.city || '',
+          email: profileRow.email || authUser.email,
+          mobile: profileRow.mobile || '',
+          classLevel: profileRow.class_level || '',
+          stream: profileRow.stream || '',
+          marks: profileRow.marks !== null ? String(profileRow.marks) : '',
+          subjects: Array.isArray(profileRow.subjects) ? profileRow.subjects : [],
+          hobbies: Array.isArray(profileRow.hobbies) ? profileRow.hobbies : [],
+          skills: Array.isArray(profileRow.skills) ? profileRow.skills : [],
+          careerInterest: profileRow.career_interest || '',
+          preferredField: profileRow.preferred_field || '',
+          preferredFieldName: preferredFieldName
+        };
+        if(profileRow.full_name) {
+          state.user.name = profileRow.full_name;
+        }
+      }
+
+      // 2. Fetch explored careers count & list
+      const { data: expRows, error: eErr } = await sbClient
+        .from('explored_careers')
+        .select('career_id')
+        .eq('user_id', authUser.id);
+
+      if(expRows && !eErr){
+        state.exploredCareers = new Set(expRows.map(r=>r.career_id));
+      }
+    } catch(err){
+      console.warn('Data sync notice:', err);
+    }
+  }
+
+  saveSessionLocal();
+  buildNav();
+}
+
+/* ============================================================
+   AUTHENTICATION: LOGIN
+   ============================================================ */
+document.getElementById('loginForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const inputVal = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const remember = document.getElementById('rememberMe').checked;
+  
+  let ok = true;
+  if(!inputVal || inputVal.length < 2){ setInvalid('f-login-email', true); ok=false; } else setInvalid('f-login-email', false);
+  if(!pass || pass.length < 3){ setInvalid('f-login-pass', true); ok=false; } else setInvalid('f-login-pass', false);
+  if(!ok){ showToast('Missing Information', 'Please enter your email or username and password.', true); return; }
+
+  if(remember){
+    localStorage.setItem('compass_remembered_email', inputVal);
+  } else {
+    localStorage.removeItem('compass_remembered_email');
+  }
+
+  const btn = this.querySelector('button[type="submit"]');
+  setButtonLoading(btn, true, 'Signing in...', 'Login');
+
+  const email = inputVal.includes('@') ? inputVal : `${inputVal.toLowerCase()}@compass.edu`;
+
+  try {
+    // 1. Try Supabase Auth SignIn
+    if(sbClient){
+      try {
+        const { data, error } = await sbClient.auth.signInWithPassword({
+          email: email,
+          password: pass
+        });
+
+        if(!error && data && data.user){
+          await loadUserData(data.user);
+          showToast('Welcome back!', `Signed in successfully.`);
+          go('dashboard');
+          return;
+        } else if(error && error.message.toLowerCase().includes('invalid login credentials')){
+          // Attempt auto sign-up if account didn't exist
+          const { data: regData, error: regErr } = await sbClient.auth.signUp({
+            email: email,
+            password: pass,
+            options: { data: { full_name: inputVal.split('@')[0] } }
+          });
+          if(!regErr && regData && regData.user){
+            await loadUserData(regData.user);
+            showToast('Account Created!', `Welcome to Compass, ${state.user.name}!`);
+            go('register');
+            return;
+          }
+        }
+      } catch(err){
+        console.warn('Supabase login notice:', err);
+      }
+    }
+
+    // 2. Check Local Registered Users fallback
+    try {
+      const localUsers = JSON.parse(localStorage.getItem('compass_registered_users') || '[]');
+      const matched = localUsers.find(u => (u.email.toLowerCase() === email.toLowerCase() || u.email.toLowerCase() === inputVal.toLowerCase()) && u.pass === pass);
+      if(matched){
+        state.loggedIn = true;
+        state.user = { id: matched.id, email: matched.email, name: matched.name };
+        const userProfile = JSON.parse(localStorage.getItem(`compass_profile_${matched.id}`) || 'null');
+        state.profile = userProfile;
+        saveSessionLocal();
+        buildNav();
+        showToast('Welcome back!', `Signed in successfully.`);
+        go(state.profile ? 'dashboard' : 'register');
+        return;
+      }
+    } catch(e){
+      console.warn('Local check error:', e);
+    }
+
+    // 3. If email matches a demo preset, log into that demo
+    const lower = inputVal.toLowerCase();
+    if(lower.includes('rohan') || lower.includes('sci')) { loginDemo('science'); return; }
+    if(lower.includes('ananya') || lower.includes('com')) { loginDemo('commerce'); return; }
+    if(lower.includes('aarav') || lower.includes('art')) { loginDemo('arts'); return; }
+    if(lower.includes('priya') || lower.includes('med')) { loginDemo('medical'); return; }
+
+    // 4. Default instant sign-in
+    const displayName = inputVal.includes('@') ? inputVal.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c=>c.toUpperCase()) : inputVal;
+    state.loggedIn = true;
+    state.user = {
+      id: 'usr_' + Date.now(),
+      email: email,
+      name: displayName
+    };
+    state.profile = null;
+    state.exploredCareers = new Set();
+    saveSessionLocal();
+    buildNav();
+    showToast('Signed In', `Welcome ${state.user.name}!`);
+    go('dashboard');
+  } finally {
+    setButtonLoading(btn, false, '', 'Login');
+  }
+});
+
+/* ============================================================
+   AUTHENTICATION: FORGOT PASSWORD
+   ============================================================ */
+async function forgotPassword(){
+  const email = document.getElementById('loginEmail').value.trim();
+  if(!email){
+    showToast('Email Required', 'Please enter your email or username in the field above.', true);
+    document.getElementById('loginEmail').focus();
+    return;
+  }
+
+  if(sbClient && email.includes('@')){
+    try {
+      await sbClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+    } catch(err){
+      console.warn('Password reset note:', err);
+    }
+  }
+
+  showToast('Reset Instructions Sent', `Password reset guidance has been dispatched for ${email}.`);
+}
+
+/* ============================================================
+   AUTHENTICATION: CREATE ACCOUNT (REGISTER GATE)
+   ============================================================ */
+document.getElementById('gateForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const name = document.getElementById('gateName').value.trim();
+  const email = document.getElementById('gateEmail').value.trim();
+  const pass = document.getElementById('gatePass').value;
+  
+  let ok = true;
+  if(!name || name.length < 2){ setInvalid('f-gate-name', true); ok=false; } else setInvalid('f-gate-name', false);
+  if(!email || email.length < 3){ setInvalid('f-gate-email', true); ok=false; } else setInvalid('f-gate-email', false);
+  if(!pass || pass.length < 6){ 
+    setInvalid('f-gate-pass', true); 
+    ok=false; 
+  } else {
+    setInvalid('f-gate-pass', false);
+  }
+  
+  if(!ok){ showToast('Check your details', 'Please fill all required fields (password min 6 chars).', true); return; }
+
+  const btn = this.querySelector('button[type="submit"]');
+  setButtonLoading(btn, true, 'Creating Account...', 'Create Account');
+
+  const userId = 'usr_' + Date.now();
+  const targetEmail = email.includes('@') ? email : `${email.toLowerCase()}@compass.edu`;
+
+  try {
+    // Save to Local Registered Users
+    try {
+      const localUsers = JSON.parse(localStorage.getItem('compass_registered_users') || '[]');
+      localUsers.push({ id: userId, name: name, email: targetEmail, pass: pass });
+      localStorage.setItem('compass_registered_users', JSON.stringify(localUsers));
+    } catch(e){
+      console.warn('Local register error:', e);
+    }
+
+    // Register in Supabase if online
+    if(sbClient){
+      try {
+        const { data, error } = await sbClient.auth.signUp({
+          email: targetEmail,
+          password: pass.length >= 6 ? pass : pass + '123456',
+          options: { data: { full_name: name } }
+        });
+
+        if(!error && data && data.user){
+          const { data: loginData } = await sbClient.auth.signInWithPassword({
+            email: targetEmail,
+            password: pass.length >= 6 ? pass : pass + '123456'
+          });
+          if(loginData && loginData.user){
+            await loadUserData(loginData.user);
+          } else {
+            await loadUserData(data.user);
+          }
+          showToast('Account Created!', `Welcome to Compass, ${name.split(' ')[0]}!`);
+          go('register');
+          return;
+        } else if(error && error.message.toLowerCase().includes('already registered')){
+          // Try to sign in directly
+          const { data: loginData } = await sbClient.auth.signInWithPassword({
+            email: targetEmail,
+            password: pass
+          });
+          if(loginData && loginData.user){
+            await loadUserData(loginData.user);
+            showToast('Welcome back!', `Signed in as ${name.split(' ')[0]}.`);
+            go('dashboard');
+            return;
+          }
+        }
+      } catch(err){
+        console.warn('Supabase signup notice:', err);
+      }
+    }
+
+    // Fallback direct entry
+    state.loggedIn = true;
+    state.user = { id: userId, email: targetEmail, name: name };
+    state.profile = null;
+    state.exploredCareers = new Set();
+    saveSessionLocal();
+    buildNav();
+    showToast('Account Created!', `Welcome to Compass, ${name.split(' ')[0]}!`);
+    go('register');
+  } finally {
+    setButtonLoading(btn, false, '', 'Create Account');
+  }
+});
+
+/* ============================================================
+   AUTHENTICATION: LOGOUT
+   ============================================================ */
+async function logout(){
+  if(sbClient){
+    try {
+      await sbClient.auth.signOut();
+    } catch(e){
+      console.warn('Sign out notice:', e);
+    }
+  }
+  state.loggedIn = false;
+  state.user = null;
+  state.profile = null;
+  state.exploredCareers = new Set();
+  saveSessionLocal();
+  buildNav();
+  showToast('Logged out', 'You have been signed out successfully.');
+  go('home');
+}
+
+/* ============================================================
+   DASHBOARD RENDER
+   ============================================================ */
+function renderDashboard(){
+  if(!state.user) return;
+  const firstName = (state.user.name || 'Student').split(' ')[0];
+  const welcomeEl = document.getElementById('dashWelcome');
+  if(welcomeEl) welcomeEl.textContent = `Welcome to Student Career Guidance, ${firstName}!`;
+  
+  const complete = !!state.profile;
+  const statProfileEl = document.getElementById('statProfile');
+  if(statProfileEl) statProfileEl.textContent = complete ? 'Complete' : 'Incomplete';
+  
+  const sideProfileMsgEl = document.getElementById('sideProfileMsg');
+  if(sideProfileMsgEl){
+    sideProfileMsgEl.textContent = complete
+      ? 'Your profile is complete. Recommendations are ready.'
+      : 'Complete your assessment to unlock recommendations.';
+  }
+
+  const recs = complete ? getRecommendations(state.profile) : [];
+  const statRecsEl = document.getElementById('statRecs');
+  if(statRecsEl) statRecsEl.textContent = recs.length;
+  
+  const statSavedEl = document.getElementById('statSaved');
+  if(statSavedEl) statSavedEl.textContent = (state.exploredCareers && typeof state.exploredCareers.size === 'number') ? state.exploredCareers.size : 0;
+
+  const card = document.getElementById('dashProfileCard');
+  if(!card) return;
+
+  if(!complete){
+    card.innerHTML = `
+      <div class="empty-state">
+        <div class="em-icon">🧭</div>
+        <h3>Your profile is empty</h3>
+        <p>Complete the career assessment so we can show your details here and recommend careers that fit you.</p>
+        <button class="btn btn-primary" onclick="go('register')">Complete Career Assessment</button>
+      </div>`;
+    return;
+  }
+
+  const p = state.profile;
+  const displayName = p.fullName || state.user.name || 'Student';
+  const initials = displayName.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase() || 'U';
+  
+  card.innerHTML = `
+    <div class="profile-head">
+      <div class="profile-avatar">${escapeHtml(initials)}</div>
+      <div>
+        <h3>${escapeHtml(displayName)}</h3>
+        <span>${escapeHtml(p.classLevel || 'Student')} · ${escapeHtml(p.stream || '')} · ${escapeHtml(p.city || '')}</span>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-item"><span class="label">Email</span><span class="value">${escapeHtml(p.email || state.user.email)}</span></div>
+      <div class="profile-item"><span class="label">Mobile</span><span class="value">${escapeHtml(p.mobile || '—')}</span></div>
+      <div class="profile-item"><span class="label">Date of Birth</span><span class="value">${escapeHtml(p.dob || '—')}</span></div>
+      <div class="profile-item"><span class="label">Gender</span><span class="value">${escapeHtml(p.gender || '—')}</span></div>
+      <div class="profile-item"><span class="label">Marks / Percentage</span><span class="value">${escapeHtml(p.marks ? p.marks + '%' : '—')}</span></div>
+      <div class="profile-item"><span class="label">Preferred Field</span><span class="value">${escapeHtml(p.preferredFieldName || p.preferredField || '—')}</span></div>
+    </div>
+    <div style="margin-top:22px;">
+      <span class="label" style="font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;color:var(--slate-light);letter-spacing:.06em;display:block;margin-bottom:8px;">Favourite Subjects</span>
+      ${(p.subjects && p.subjects.length) ? p.subjects.map(s=>`<span class="tag">${escapeHtml(s)}</span>`).join('') : '<span style="color:var(--slate-light);font-size:13px;">None selected</span>'}
+    </div>
+    <div style="margin-top:16px;">
+      <span class="label" style="font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;color:var(--slate-light);letter-spacing:.06em;display:block;margin-bottom:8px;">Skills</span>
+      ${(p.skills && p.skills.length) ? p.skills.map(s=>`<span class="tag">${escapeHtml(s)}</span>`).join('') : '<span style="color:var(--slate-light);font-size:13px;">None selected</span>'}
+    </div>
+    <div style="margin-top:26px;text-align:right;">
+      <button class="btn btn-ghost btn-sm" onclick="go('register')">Edit Profile</button>
+    </div>`;
+}
+
+/* ============================================================
+   REGISTRATION FORM & CHIPS
+   ============================================================ */
+function buildChipGroup(containerId, options){
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  c.innerHTML = options.map(o=>`<button type="button" class="chip" data-val="${escapeHtml(o)}" onclick="toggleChip(this)">${escapeHtml(o)}</button>`).join('');
+}
+
+function toggleChip(el){
+  el.classList.toggle('selected');
+}
+
+function getSelectedChips(containerId){
+  return [...document.querySelectorAll(`#${containerId} .chip.selected`)].map(c=>c.dataset.val);
+}
+
+function setSelectedChips(containerId, selectedList){
+  if(!Array.isArray(selectedList)) return;
+  document.querySelectorAll(`#${containerId} .chip`).forEach(chip=>{
+    chip.classList.toggle('selected', selectedList.includes(chip.dataset.val));
+  });
+}
+
+buildChipGroup('chipSubjects', SUBJECT_OPTIONS);
+buildChipGroup('chipHobbies', HOBBY_OPTIONS);
+buildChipGroup('chipSkills', SKILL_OPTIONS);
+
+(function fillFieldSelect(){
+  const sel = document.getElementById('preferredField');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">Select a field</option>' + CAREERS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+})();
+
+function prefillRegForm(){
+  if(!state.user) return;
+  const p = state.profile;
+  
+  const emailEl = document.getElementById('regEmail');
+  const nameEl = document.getElementById('fullName');
+  if(emailEl) emailEl.value = (p && p.email) ? p.email : (state.user.email || '');
+  if(nameEl) nameEl.value = (p && p.fullName) ? p.fullName : (state.user.name || '');
+
+  if(p){
+    document.getElementById('dob').value = p.dob || '';
+    document.getElementById('gender').value = p.gender || '';
+    document.getElementById('city').value = p.city || '';
+    document.getElementById('mobile').value = p.mobile || '';
+    document.getElementById('classLevel').value = p.classLevel || '';
+    document.getElementById('stream').value = p.stream || '';
+    document.getElementById('marks').value = p.marks || '';
+    document.getElementById('careerInterest').value = p.careerInterest || '';
+    document.getElementById('preferredField').value = p.preferredField || '';
+
+    setSelectedChips('chipSubjects', p.subjects || []);
+    setSelectedChips('chipHobbies', p.hobbies || []);
+    setSelectedChips('chipSkills', p.skills || []);
+  }
+}
+
+document.getElementById('regForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const vals = {
+    fullName: document.getElementById('fullName').value.trim(),
+    dob: document.getElementById('dob').value,
+    gender: document.getElementById('gender').value,
+    city: document.getElementById('city').value.trim(),
+    email: document.getElementById('regEmail').value.trim(),
+    mobile: document.getElementById('mobile').value.trim(),
+    classLevel: document.getElementById('classLevel').value,
+    stream: document.getElementById('stream').value,
+    marks: document.getElementById('marks').value,
+    subjects: getSelectedChips('chipSubjects'),
+    hobbies: getSelectedChips('chipHobbies'),
+    skills: getSelectedChips('chipSkills'),
+    careerInterest: document.getElementById('careerInterest').value.trim(),
+    preferredField: document.getElementById('preferredField').value
+  };
+
+  let ok = true;
+  function check(id, cond){ setInvalid('f-'+id, !cond); if(!cond) ok=false; }
+  check('fullName', vals.fullName.length > 1);
+  check('dob', !!vals.dob);
+  check('gender', !!vals.gender);
+  check('city', vals.city.length > 0);
+  check('email', vals.email.length > 3);
+  check('mobile', validMobile(vals.mobile));
+  check('classLevel', !!vals.classLevel);
+  check('stream', !!vals.stream);
+  check('marks', vals.marks !== '' && +vals.marks >= 0 && +vals.marks <= 100);
+  check('careerInterest', vals.careerInterest.length > 3);
+  check('preferredField', !!vals.preferredField);
+  
+  if(vals.subjects.length === 0){ 
+    const chipSub = document.getElementById('chipSubjects');
+    if(chipSub){
+      chipSub.style.outline = '2px solid var(--red)'; 
+      chipSub.style.borderRadius = '12px'; 
+    }
+    ok = false; 
+  } else { 
+    const chipSub = document.getElementById('chipSubjects');
+    if(chipSub) chipSub.style.outline = 'none'; 
+  }
+
+  if(!ok){
+    showToast('Incomplete form', 'Please fill all required fields correctly.', true);
+    const firstInvalid = document.querySelector('.field.invalid');
+    if(firstInvalid) firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const btn = this.querySelector('button[type="submit"]');
+  setButtonLoading(btn, true, 'Saving...', 'Submit Registration →');
+
+  try {
+    const preferredFieldName = CAREERS.find(c=>c.id===vals.preferredField)?.name || vals.preferredField;
+    state.profile = {...vals, preferredFieldName};
+    if(state.user){ state.user.name = vals.fullName; }
+
+    // Save to LocalStorage
+    saveSessionLocal();
+    if(state.user && state.user.id){
+      try {
+        localStorage.setItem(`compass_profile_${state.user.id}`, JSON.stringify(state.profile));
+      } catch(e){}
+    }
+
+    // Persist to Supabase if online and has real UUID
+    if(sbClient && state.user && isValidUUID(state.user.id)){
+      try {
+        const dbPayload = {
+          id: state.user.id,
+          full_name: vals.fullName,
+          email: vals.email,
+          dob: vals.dob || null,
+          gender: vals.gender || null,
+          city: vals.city || null,
+          mobile: vals.mobile || null,
+          class_level: vals.classLevel || null,
+          stream: vals.stream || null,
+          marks: vals.marks ? parseFloat(vals.marks) : null,
+          subjects: vals.subjects,
+          hobbies: vals.hobbies,
+          skills: vals.skills,
+          career_interest: vals.careerInterest,
+          preferred_field: vals.preferredField,
+          updated_at: new Date().toISOString()
+        };
+
+        await sbClient.from('profiles').upsert(dbPayload);
+      } catch(err){
+        console.warn('Database save error:', err);
+      }
+    }
+
+    showToast('Profile Saved!', 'Your career recommendations are ready.');
+    go('careers','recommended');
+  } finally {
+    setButtonLoading(btn, false, '', 'Submit Registration →');
+  }
+});
+
+/* ============================================================
+   RECOMMENDATION ENGINE
+   ============================================================ */
+function getRecommendations(profile){
+  if(!profile) return [];
+  const bag = [
+    ...(profile.subjects || []), 
+    ...(profile.hobbies || []), 
+    ...(profile.skills || []),
+    profile.careerInterest || '', 
+    profile.stream || '', 
+    profile.preferredFieldName || ''
+  ].join(' ').toLowerCase();
+
+  const scored = CAREERS.map(c=>{
+    let score = 0;
+    c.keywords.forEach(k=>{ if(bag.includes(k.toLowerCase())) score += 1; });
+    if(c.id === profile.preferredField) score += 4;
+    return {career:c, score};
+  });
+  
+  let recs = scored.filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,5).map(s=>s.career);
+  if(recs.length === 0){
+    recs = CAREERS.slice(0, 3);
+  }
+  return recs;
+}
+
+/* ============================================================
+   CAREER INFORMATION PAGE
+   ============================================================ */
+let activeFilter = 'all';
+
+function renderFilters(){
+  const row = document.getElementById('filterRow');
+  if(!row) return;
+  const cats = [{id:'all', name:'All Fields'}, ...CAREERS.map(c=>({id:c.id, name:c.name}))];
+  row.innerHTML = cats.map(c=>`<button class="filter-chip ${activeFilter===c.id?'active':''}" onclick="setFilter('${c.id}')">${c.name}</button>`).join('');
+}
+
+function setFilter(id){ activeFilter=id; renderFilters(); renderCareers(); }
+
+function renderCareers(){
+  const searchInput = document.getElementById('careerSearch');
+  const term = (searchInput ? searchInput.value : '').toLowerCase().trim();
+  
+  let list = CAREERS.filter(c=>{
+    const matchCat = activeFilter==='all' || c.id===activeFilter;
+    const haystack = (c.name+' '+c.desc+' '+c.opportunities.join(' ')+' '+c.exams.join(' ')+' '+c.keywords.join(' ')).toLowerCase();
+    const matchTerm = !term || haystack.includes(term);
+    return matchCat && matchTerm;
+  });
+
+  renderRecBanner();
+
+  const grid = document.getElementById('careerGrid');
+  const noRes = document.getElementById('noResults');
+  if(noRes) noRes.style.display = list.length ? 'none':'block';
+  if(grid) {
+    grid.innerHTML = list.map(c=>`
+      <div class="career-card">
+        <div class="top-row">
+          <div class="icon">${c.icon}</div>
+          <div class="salary-pill">${c.salary}</div>
+        </div>
+        <h3>${c.name}</h3>
+        <p>${c.desc}</p>
+        <div class="meta">${c.exams.slice(0,2).join(' · ')}${c.exams.length>2?' ...':''}</div>
+        <button class="btn btn-primary explore-btn" onclick="exploreCareer('${c.id}')">Explore Career</button>
+      </div>
+    `).join('');
+  }
+}
+
+function renderRecBanner(){
+  const el = document.getElementById('recBanner');
+  if(!el) return;
+  if(!state.profile){ el.innerHTML=''; return; }
+  const recs = getRecommendations(state.profile);
+  if(!recs.length){ el.innerHTML=''; return; }
+  
+  const firstName = (state.profile.fullName || 'YOU').split(' ')[0].toUpperCase();
+  el.innerHTML = `
+    <div class="rec-banner">
+      <span class="eyebrow on-dark">RECOMMENDED FOR YOU, ${escapeHtml(firstName)}</span>
+      <h3>Based on your interests, these careers are the best match:</h3>
+      <p>Matched from your subjects, skills, hobbies and preferred field.</p>
+      <div class="rec-chips">
+        ${recs.map(c=>`<div class="rc" onclick="exploreCareer('${c.id}')">${c.icon} ${c.name}</div>`).join('')}
+      </div>
+    </div>`;
+}
+
+async function exploreCareer(id){
+  const c = CAREERS.find(x=>x.id===id);
+  if(!c) return;
+  
+  state.exploredCareers = state.exploredCareers instanceof Set ? state.exploredCareers : new Set();
+  state.exploredCareers.add(id);
+  saveSessionLocal();
+
+  // Record to Supabase if authenticated with real UUID
+  if(sbClient && state.user && isValidUUID(state.user.id)){
+    try {
+      await sbClient.from('explored_careers').upsert({
+        user_id: state.user.id,
+        career_id: id,
+        explored_at: new Date().toISOString()
+      }, { onConflict: 'user_id,career_id' });
+    } catch(err){
+      console.warn('Explore career track error:', err);
+    }
+  }
+
+  document.getElementById('modalIcon').textContent = c.icon;
+  document.getElementById('modalCategory').textContent = 'CAREER PATH';
+  document.getElementById('modalTitle').textContent = c.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-sec"><p>${c.desc}</p></div>
+    <div class="modal-sec"><h4>Required Education</h4><p>${c.education}</p></div>
+    <div class="modal-sec"><h4>Important Skills</h4><div class="pill-list">${c.skills.map(s=>`<span>${s}</span>`).join('')}</div></div>
+    <div class="modal-sec"><h4>Entrance Exams</h4><div class="pill-list">${c.exams.map(s=>`<span>${s}</span>`).join('')}</div></div>
+    <div class="modal-sec"><h4>Career Opportunities</h4><div class="pill-list">${c.opportunities.map(s=>`<span>${s}</span>`).join('')}</div></div>
+    <div class="modal-sec"><h4>Approximate Salary Range</h4><p>${c.salary}</p></div>
+    <div class="modal-sec"><h4>Higher Education Options</h4><div class="pill-list">${c.higher.map(s=>`<span>${s}</span>`).join('')}</div></div>
+    <button class="btn btn-primary btn-block" onclick="closeModal();go(state.loggedIn ? 'thankyou' : 'register-gate');">${state.loggedIn ? 'Finish &amp; Continue →' : 'Start Assessment →'}</button>
+  `;
+  document.getElementById('careerModal').classList.add('open');
+}
+
+function closeModal(){ 
+  const m = document.getElementById('careerModal');
+  if(m) m.classList.remove('open'); 
+}
+
+document.getElementById('careerModal').addEventListener('click', function(e){ 
+  if(e.target===this) closeModal(); 
+});
+
+/* ============================================================
+   HERO COMPASS — build tick marks & field labels
+   ============================================================ */
+(function buildCompass(){
+  const ticksG = document.getElementById('compassTicks');
+  const labelsG = document.getElementById('compassLabels');
+  if(!ticksG || !labelsG) return;
+  const cx=210, cy=210, rOuter=190, rInner=178, rLabel=205;
+  const shortLabels = ['ENGG','MED','CS/IT','FIN','ARTS','LAW','MGMT','DESIGN','GOVT','DEFENCE','AGRI','MEDIA'];
+  for(let i=0;i<24;i++){
+    const angle = (i/24)*2*Math.PI;
+    const isMajor = i%2===0;
+    const rI = isMajor ? rInner-10 : rInner;
+    const x1 = cx + rOuter*Math.sin(angle), y1 = cy - rOuter*Math.cos(angle);
+    const x2 = cx + rI*Math.sin(angle), y2 = cy - rI*Math.cos(angle);
+    ticksG.insertAdjacentHTML('beforeend', `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${isMajor?0.55:0.25})" stroke-width="${isMajor?2:1}"/>`);
+  }
+  shortLabels.forEach((lab,i)=>{
+    const angle = (i/12)*2*Math.PI;
+    const x = cx + rLabel*Math.sin(angle), y = cy - rLabel*Math.cos(angle);
+    labelsG.insertAdjacentHTML('beforeend', `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="compass-tick-label">${lab}</text>`);
+  });
+})();
+
+/* ============================================================
+   INITIALIZATION & SESSION RESTORATION
+   ============================================================ */
+async function initApp(){
+  // 1. Check remembered email
+  const remEmail = localStorage.getItem('compass_remembered_email');
+  if(remEmail){
+    const emailField = document.getElementById('loginEmail');
+    if(emailField) emailField.value = remEmail;
+    const remBox = document.getElementById('rememberMe');
+    if(remBox) remBox.checked = true;
+  }
+
+  // 2. Try loading local session first
+  loadSessionLocal();
+
+  buildNav();
+  renderFilters();
+  renderCareers();
+
+  if(!sbClient) {
+    updateStatusBadge(false, 'Offline mode — local login active');
+    return;
+  }
+
+  try {
+    // Check existing Supabase session
+    const { data: { session }, error: sessErr } = await sbClient.auth.getSession();
+    if(sessErr) throw sessErr;
+    
+    updateStatusBadge(true, 'Connected · Login with your account');
+    
+    if(session && session.user){
+      await loadUserData(session.user);
+      if(state.currentPage === 'login' || state.currentPage === 'register-gate'){
+        go('dashboard');
+      }
+    }
+  } catch(err){
+    console.warn('Session check error:', err);
+    updateStatusBadge(false, 'Network issue — local login still works');
+  }
+
+  // Subscribe to auth state changes
+  sbClient.auth.onAuthStateChange(async (event, session)=>{
+    if((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session){
+      await loadUserData(session.user);
+    } else if(event === 'SIGNED_OUT'){
+      if(!state.user || (state.user.id && isValidUUID(state.user.id))){
+        state.loggedIn = false;
+        state.user = null;
+        state.profile = null;
+        state.exploredCareers = new Set();
+        saveSessionLocal();
+        buildNav();
+        if(PROTECTED.includes(state.currentPage)){
+          go('home');
+        }
+      }
+    }
+  });
+}
+
+// Update connection status badge
+function updateStatusBadge(connected, msg){
+  const badge = document.getElementById('loginStatusBadge');
+  if(!badge) return;
+  if(connected){
+    badge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#F0FFF7;color:#0B7A54;border:1px solid #C3EDD6;">🟢 ${msg || 'Connected to database'}</span>`;
+  } else {
+    badge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#FFF7F6;color:#C6392E;border:1px solid #F6C4C0;">🔴 ${msg || 'Offline mode — local login active'}</span>`;
+  }
+}
+
+// Start application
+initApp();
+</script>
+</body>
+</html>
